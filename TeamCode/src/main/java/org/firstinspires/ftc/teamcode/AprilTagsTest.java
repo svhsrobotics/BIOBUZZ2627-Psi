@@ -37,7 +37,7 @@ public class AprilTagsTest extends LinearOpMode {
         waitForStart();
         while (opModeIsActive()) {
 
-            April.getFreshDetections();
+             April.getFreshDetections();
             //myVisionPortal.resumeLiveView();
             //myVisionPortal.resumeStreaming();
 
