@@ -39,7 +39,8 @@ public class AprilTagDetections {
         VisionPortal.Builder builder = new VisionPortal.Builder();
         builder.setCamera(hwMap.get(WebcamName.class, "Webcam 1"))
                 .setCameraResolution(new Size(640, 480))
-                .enableLiveView(true)
+                //.enableLiveView(true)
+                //.setLiveViewContainerId(0)
                 .setAutoStartStreamOnBuild(true)
                 .addProcessor(processor)
                 .build();
