@@ -2,15 +2,19 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
-@SuppressWarnings("ALL")
+
 @TeleOp(name = "driveTest", group = "Drive")
 public class driveTest extends LinearOpMode {
 
+    private static final double DEADBAND = 0.05;
+
     @Override
     public void runOpMode() {
+
 
         DcMotor frontLeft    = hardwareMap.get(DcMotor.class, "frontLeft");
         DcMotor backLeft     = hardwareMap.get(DcMotor.class, "backLeft");
@@ -20,6 +24,9 @@ public class driveTest extends LinearOpMode {
         DcMotor shoooterB    = hardwareMap.get(DcMotor.class, "shooterB");
         DcMotor Intake       = hardwareMap.get(DcMotor.class, "Intake");
 
+        CRServo servo1       = hardwareMap.get(CRServo.class, "servo1");
+        CRServo servo2       = hardwareMap.get(CRServo.class, "servo2");
+
 
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -28,45 +35,65 @@ public class driveTest extends LinearOpMode {
         shoooterA.setDirection(DcMotorSimple.Direction.FORWARD);
         shoooterB.setDirection(DcMotorSimple.Direction.REVERSE);
 
+        // Servos spin in opposite directions
+        servo1.setDirection(CRServo.Direction.FORWARD);
+        servo2.setDirection(CRServo.Direction.REVERSE);
+
+        // Set ZeroPowerBehavior to BRAKE so motors stop immediately when inputs released
+        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        shoooterA.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        shoooterB.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        Intake.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
+
         waitForStart();
 
         while (opModeIsActive()) {
-            double yStick  = -gamepad1.left_stick_y;
-            double x       =  gamepad1.left_stick_x;
-            double rx      =  gamepad1.right_stick_x;
-            double speed   =  gamepad1.y ? 1 : 1 ;
-            double speed2  =  Math.max(Math.abs(yStick) + Math.abs(x) + Math.abs(rx), 1);
+            // Switched stick functions: Right Stick controls Drive & Strafe, Left Stick controls Rotation
+            double yStick  = Math.abs(gamepad1.right_stick_y) > DEADBAND ? -gamepad1.right_stick_y : 0.0;
+            double x       = Math.abs(gamepad1.right_stick_x) > DEADBAND ?  gamepad1.right_stick_x : 0.0;
+            double rx      = Math.abs(gamepad1.left_stick_x)  > DEADBAND ?  gamepad1.left_stick_x  : 0.0;
 
-            frontLeft.setPower (speed * (yStick + x + rx) / speed2);
-            backLeft.setPower  (speed * (yStick - x + rx) / speed2);
-            frontRight.setPower(speed * (yStick - x - rx) / speed2);
-            backRight.setPower (speed * (yStick + x - rx) / speed2);
+            // Speeds set to 100% (1.0); speed limiting button removed
+            double speed2  = Math.max(Math.abs(yStick) + Math.abs(x) + Math.abs(rx), 1.0);
 
-            // Shooter control using triggers not letter buttons
-            if (gamepad1.right_trigger > 0) {
-                double shooterPower = gamepad1.right_trigger * 1;
-                shoooterA.setPower(shooterPower);
-                shoooterB.setPower(shooterPower);
-            } else if (gamepad1.left_trigger > 0) {
-                double shooterPower = -gamepad1.left_trigger * 1;
-                shoooterA.setPower(shooterPower);
-                shoooterB.setPower(shooterPower);
+            frontLeft.setPower ((yStick + x + rx) / speed2);
+            backLeft.setPower  ((yStick - x + rx) / speed2);
+            frontRight.setPower((yStick - x - rx) / speed2);
+            backRight.setPower ((yStick + x - rx) / speed2);
+
+            // Shooter control using bumpers at 100% speed
+            if (gamepad1.right_bumper && !gamepad1.left_bumper) {
+                shoooterA.setPower(1.0);
+                shoooterB.setPower(1.0);
+            } else if (gamepad1.left_bumper && !gamepad1.right_bumper) {
+                shoooterA.setPower(-1.0);
+                shoooterB.setPower(-1.0);
             } else {
-                shoooterA.setPower(0);
-                shoooterB.setPower(0);
+                shoooterA.setPower(0.0);
+                shoooterB.setPower(0.0);
             }
 
-            // Intake control using bumpers not triggers
-            if (gamepad1.right_bumper) {
-                Intake.setPower(1);
-            } else if (gamepad1.left_bumper) {
-                Intake.setPower(-1);
+            // Servos control using A (forward) and B (backward) buttons at 100% speed
+            if (gamepad1.a && !gamepad1.b) {
+                servo1.setPower(1.0);
+                servo2.setPower(1.0);
+            } else if (gamepad1.b && !gamepad1.a) {
+                servo1.setPower(-1.0);
+                servo2.setPower(-1.0);
             } else {
-                Intake.setPower(0);
+                servo1.setPower(0.0);
+                servo2.setPower(0.0);
             }
 
-
-
+            // Intake control using triggers at 100% max speed
+            double rightTrigger = gamepad1.right_trigger > DEADBAND ? gamepad1.right_trigger : 0.0;
+            double leftTrigger  = gamepad1.left_trigger  > DEADBAND ? gamepad1.left_trigger  : 0.0;
+            double intakePower  = rightTrigger - leftTrigger;
+            Intake.setPower(intakePower);
         }
     }
 }
