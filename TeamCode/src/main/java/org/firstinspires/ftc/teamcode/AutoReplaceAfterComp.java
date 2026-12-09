@@ -8,13 +8,13 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @Autonomous
 
-public class AutoReplaceAfterComp extends OpMode {
+abstract class AutoReplaceAfterComp extends OpMode {
 
     public void init(){
 
     }
     @Override
-    public void loop(){
+    public void start(){
 
         DcMotor frontLeft    = hardwareMap.get(DcMotor.class, "frontLeft");
         DcMotor backLeft     = hardwareMap.get(DcMotor.class, "backLeft");
@@ -75,6 +75,7 @@ public class AutoReplaceAfterComp extends OpMode {
         } catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
+
     }
 
 }
