@@ -8,7 +8,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @Autonomous
 
-abstract class AutoReplaceAfterComp extends OpMode {
+abstract class PSIAUTOBIOBUZZ extends OpMode {
 
     public void init(){
 
