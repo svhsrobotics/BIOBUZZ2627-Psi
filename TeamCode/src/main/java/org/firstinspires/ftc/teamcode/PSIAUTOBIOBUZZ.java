@@ -8,11 +8,12 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 @Autonomous
 
-abstract class PSIAUTOBIOBUZZ extends OpMode {
+public class PSIAUTOBIOBUZZ extends OpMode {
 
     public void init(){
 
     }
+    public void loop(){}
     @Override
     public void start(){
 

@@ -53,9 +53,9 @@ public class driveTest extends LinearOpMode {
 
         while (opModeIsActive()) {
             // Switched stick functions: Right Stick controls Drive & Strafe, Left Stick controls Rotation
-            double yStick  = Math.abs(gamepad1.right_stick_y) > DEADBAND ? -gamepad1.right_stick_y : 0.0;
-            double x       = Math.abs(gamepad1.right_stick_x) > DEADBAND ?  gamepad1.right_stick_x : 0.0;
-            double rx      = Math.abs(gamepad1.left_stick_x)  > DEADBAND ?  gamepad1.left_stick_x  : 0.0;
+            double yStick  = Math.abs(gamepad1.left_stick_y) > DEADBAND ? -gamepad1.left_stick_y   : 0.0;
+            double x       = Math.abs(gamepad1.left_stick_x) > DEADBAND ?  gamepad1.left_stick_x : 0.0;
+            double rx      = Math.abs(gamepad1.right_stick_x)  > DEADBAND ?  gamepad1.right_stick_x  : 0.0;
 
             // Speeds set to 100% (1.0); speed limiting button removed
             double speed2  = Math.max(Math.abs(yStick) + Math.abs(x) + Math.abs(rx), 1.0);
@@ -92,7 +92,7 @@ public class driveTest extends LinearOpMode {
             // Intake control using triggers at 100% max speed
             double rightTrigger = gamepad1.right_trigger > DEADBAND ? gamepad1.right_trigger : 0.0;
             double leftTrigger  = gamepad1.left_trigger  > DEADBAND ? gamepad1.left_trigger  : 0.0;
-            double intakePower  = rightTrigger - leftTrigger;
+            double intakePower  = rightTrigger - leftTrigger + 0.3;
             Intake.setPower(intakePower);
         }
     }
